@@ -1,0 +1,11 @@
+<resources>
+    <style name="Theme.Dami" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">#FCF9F2</item>
+        <item name="android:colorAccent">#126653</item>
+        <item name="android:navigationBarColor">#FCF9F2</item>
+        <item name="android:statusBarColor">#FCF9F2</item>
+    </style>
+    <color name="app_icon_bg">#FFE7AE</color>
+</resources>

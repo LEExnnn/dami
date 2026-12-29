@@ -1,0 +1,11 @@
+{$DOMAIN} {
+	request_body {
+		max_size 160KB
+	}
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Strict-Transport-Security "max-age=15552000"
+	}
+	reverse_proxy api:8433
+}

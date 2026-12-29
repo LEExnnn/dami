@@ -1,0 +1,31 @@
+name: dami-day
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    volumes:
+      - records:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    networks: [family]
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?请在 .env 中填写域名}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy_config:/config
+    networks: [family,public]
+networks:
+  family:
+    internal: true
+  public:
+volumes:
+  records:
+  certificates:
+  caddy_config:

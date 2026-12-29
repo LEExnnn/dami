@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小芽日记 · 外出同步</title>
+<style nonce="__NONCE__">
+*{box-sizing:border-box}body{background:#f6f6ef;color:#183a33;font:17px/1.6 "Microsoft YaHei UI","PingFang SC",sans-serif;margin:0}
+main{max-width:940px;margin:0 auto;padding:24px}header,footer,.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header{margin-bottom:16px;font-weight:700}section{margin:14px 0;padding:24px 26px;border:1px solid #dedfd4;border-radius:22px;background:white}
+h1,h2,p{margin:0}h1{font-size:27px;line-height:1.36;margin-bottom:10px}h2{font-size:21px;margin-bottom:8px}p{margin:7px 0 12px}
+button,select{cursor:pointer;color:#165043;background:#e6f0e9;font:inherit;border:1px solid transparent;min-height:47px;border-radius:14px;padding:10px 17px;font-weight:600}
+button:hover{border-color:#16715b}button:disabled{opacity:.6}.primary{background:#145c49;color:#fff}.outline,select{background:white;border-color:#ccd6d0}
+.warn{background:#fff2d8;color:#70491c;padding:12px 17px;border-radius:10px;margin:15px 0}
+#coachKey{flex:1;min-width:180px;width:100%;font:inherit;padding:11px;border:1px solid #729b8c;border-radius:10px}
+#coachNote:not(:empty){font-weight:650;padding:12px 14px;background:#fdf2d8;border-radius:10px;color:#603916}
+.danger{background:#fae9e5;color:#95351b}.dim,footer,small{font-size:15px;color:#516960}footer{margin:20px 0}
+a{color:inherit}.label{background:#ffebbc;border-radius:11px;font-size:15px;padding:6px 11px;color:#654619}.tag{display:inline-block;margin:5px 6px 1px 0;background:#e0f3e5;color:#155442;padding:6px 12px;border-radius:10px;font-weight:600;font-size:16px}
+#who{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}#who button{font-size:21px;padding:12px 9px}#who small{display:block;font-size:14px;font-weight:400;color:inherit}
+#card{display:grid;grid-template-columns:minmax(220px,315px) 1fr;gap:20px;align-items:center}
+#qr{display:block;width:100%;image-rendering:pixelated}#qrtitle{font-size:24px}ol{padding-left:23px;margin:9px 0}li{margin:6px 0}
+details{margin-top:16px}details summary{cursor:pointer;font-weight:600;padding:9px 0}details .bar{justify-content:flex-start;margin-top:12px}
+[hidden]{display:none!important}.progress{height:5px;border-radius:10px;background:#dce8e1;overflow:hidden;margin-top:14px}.progress i{display:block;width:38%;height:100%;background:#206b51;animation:load 1.7s ease infinite alternate}@keyframes load{to{transform:translateX(174%)}}
+@media(max-width:650px){main{padding:12px}section{padding:18px}#who{grid-template-columns:repeat(2,1fr)}#card{display:block}#qr{max-width:300px;margin:auto}}
+@media(prefers-reduced-motion:reduce){.progress i{animation:none}}
+</style></head><body><main>
+<header><div>小芽日记　<span class="label">外出同步 · 正式家庭</span></div><button class="outline" id="close">关闭管理页</button></header>
+<section id="overview">
+<div class="bar"><h1 id="title" aria-live="polite">正在检查家庭服务…</h1><span id="machine" class="dim"></span></div>
+<p id="explain"></p><div id="busy" class="progress"><i></i></div>
+<div id="badges"></div>
+<p id="meta" class="dim"></p>
+<div id="ready" hidden>
+<div class="warn">仅将小芽同步接口通过 Tailscale Funnel 开放到互联网。家人凭各自的家庭码访问。管理页、内网端口和数据库不会公开。开启后随电脑启动，直到在此暂停。</div>
+<p>继续使用这台电脑原有的记录，不向外部云数据库迁移。会创建独立的 Windows 服务，重启该服务自检，并确认电脑端 Tailscale 无人值守。请保留原来的小芽服务。</p>
+<button class="primary" id="install">启用正式同步</button></div>
+<div class="bar" id="fail" hidden><button class="primary" id="inspect">重新检查</button><button id="stopFail" class="danger">暂停已配置的入口</button></div>
+</section>
+<section id="family" hidden>
+<div id="selection"><h2>给每个人看自己的码</h2>
+<p>手机只装「小芽日记」。点下方的称呼，家人一次扫一个码。二维码请当密码保管。</p>
+<div id="who"><button data-role="careone">照护甲<small>照护打卡</small></button><button data-role="caretwo">照护乙<small>照护打卡</small></button><button data-role="viewer">观察员<small>只读查看</small></button><button data-role="ownerone">管理甲<small>预约与作息</small></button><button data-role="ownertwo">管理乙<small>预约与作息</small></button></div>
+<p class="dim">曾扫过临时测试码的手机也要重新连接。原来的 07 仍提供旧版内网码。手机用这里的新码，家里和外出都经互联网同步。</p></div>
+<div id="card" hidden>
+<img alt="只给当前家人看的专属家庭码" id="qr">
+<div><h2 id="qrtitle"></h2><ol>
+<li>打开「小芽日记」，到「家人」点「用家庭码连接」或「重新连接家庭」。</li>
+<li>点「拍一下家庭二维码」，核对称呼，点「连接家庭」。有本机记录时先确认哪些要带入。</li>
+<li>点「立即同步」。照护者还要去「提醒设置」检查通知、定时权限和试响。</li>
+</ol><button id="hide" class="primary">收起家庭码</button><p class="dim">两分钟后自动收起。收起不会让手机掉线。</p></div></div>
+</section>
+<section id="assistant" hidden>
+<div class="bar"><h2>AI 育儿老师</h2><span class="label" id="coachState"></span></div>
+<p id="coachNote" role="status"></p>
+<div id="upgrade" hidden>
+<p>先更新这台电脑的外出服务。原家庭码不变，手机同步会短暂停一下。</p>
+<button class="primary" id="upgradeNow">更新问答服务</button></div>
+<div id="credentials" hidden>
+<p id="coachHelp"></p>
+<details id="coachEdit"><summary id="coachEditTitle">设置 DeepSeek 密钥</summary>
+<p>在 <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">DeepSeek 开放平台</a> 创建专用 API 密钥。只在这里粘贴，别发给家人或聊天窗口。</p>
+<div class="bar"><input type="password" id="coachKey" aria-label="DeepSeek API 密钥" maxlength="170" placeholder="sk-…" autocomplete="new-password" spellcheck="false" autocapitalize="none">
+<button class="primary" id="coachEnable">测试并开启</button></div>
+<p class="dim">会向 DeepSeek 发一次虚构提问，通过后才在本机加密保存。测试和家人提问都会按用量计费。请勿让浏览器记住密钥。</p>
+</details>
+<p class="dim">持外出家庭码的五位家人都能问。每次只发送满月龄和本人输入的问题。请先和家人确认，别输入隐私。<a href="https://cdn.deepseek.com/policies/zh-CN/deepseek-open-platform-privacy-policy.html" target="_blank" rel="noopener noreferrer">了解平台隐私政策</a></p>
+<button id="coachClear" class="danger" hidden>关闭问答并移除密钥</button>
+</div>
+</section>
+<section id="tools" hidden>
+<div class="bar"><strong>日常不用打开这个窗口</strong><button id="refresh" class="outline">刷新状态</button></div>
+<p>请让电脑接电、联网、保持唤醒。手机断网时记录先留在本机，联网后打开小芽，检查是否还有待同步记录。</p>
+<details id="settings"><summary>换码、重启或暂停外出同步</summary>
+<div class="bar"><select id="chosen" aria-label="要换码的人"><option value="">选一个身份</option><option value="careone">照护甲</option><option value="caretwo">照护乙</option><option value="viewer">观察员</option><option value="ownerone">管理甲</option><option value="ownertwo">管理乙</option></select><button id="rotate">更换这个人的外出码</button></div>
+<p class="dim">影响该身份的所有新外出码，旧内网码不变。手机丢失且以前扫过 07 时，也要在原电脑版使用 05 更换内网码，再回这里修复。</p>
+<div class="bar"><button id="restart">重启外出服务</button><button class="danger" id="pause">暂停外出同步</button></div>
+<p class="dim">暂停会撤下本程序的公网路径并停止外出服务，保留家庭数据和连接信息。再次启用时可沿用未更换的码。个人可携带的加密备份仍用原版 03 制作。</p>
+</details></section>
+<footer><span>仅限这台电脑 · 12 分钟无操作后管理页失效</span><a href="notices" target="_blank" rel="noopener noreferrer">开源许可</a></footer></main>
+<script nonce="__NONCE__">
+const $=k=>document.getElementById(k),vis=(k,v)=>$(k).hidden=!v,put=(k,v)=>$(k).textContent=v
+const names={careone:'照护甲',caretwo:'照护乙',viewer:'观察员',ownerone:'管理甲',ownertwo:'管理乙'}
+const post=(path,key)=>fetch(path,{method:'POST',headers:{'X-Dami':'__NONCE__',...(key?{'Content-Type':'application/json'}:{})},body:key?JSON.stringify({key}):undefined,redirect:'error',cache:'no-store'})
+function resetKey(){$('coachKey').value='';$('coachEdit').open=false}
+let phase='',stopped=false,serial=0,timer,img,fail=0,showing=false
+function hide(){clearTimeout(timer);showing=false;vis('card',false);vis('selection',true);$('qr').removeAttribute('src');if(img)URL.revokeObjectURL(img);img=null}
+function end(title){hide();resetKey();stopped=true;put('title',title);put('explain','管理程序已关闭或连接中断。已启用的开机服务会独立运行。再次管理请双击 DamiFamily.exe。');for(const k of ['ready','busy','badges','meta','family','tools','fail','close','assistant'])vis(k,false)}
+function draw(x){
+ phase=x.Screen;const live=phase==='live',busy=phase==='busy'
+ if(!live)hide()
+ put('title',x.Title);put('explain',x.Text);put('machine',x.Machine||'')
+ vis('busy',busy);vis('ready',phase==='ready'||phase==='paused');vis('fail',phase==='error')
+ vis('family',live);vis('tools',live);$('close').disabled=busy
+ const state=x.Coach,upgrade=state==='upgrade',on=state==='on',broken=state==='invalid'
+ vis('assistant',live&&!!state);vis('upgrade',upgrade);vis('credentials',!upgrade)
+ if(!live||upgrade)resetKey()
+ put('coachState',upgrade?'需要更新':on?'已开启':broken?'密钥需要重设':'未开启 · 可选')
+ put('coachHelp',on?'新版小芽 → 照护本 → 问育儿老师。手机无需填写密钥。':broken?'无法读取原密钥，请重新设置或移除。家庭同步仍可使用。':'密钥只需在电脑上设置一次。不开启也能打卡和同步。')
+ put('coachEditTitle',on?'更换 DeepSeek 密钥':'设置 DeepSeek 密钥')
+ put('coachEnable',on?'测试并更换':'测试并开启')
+ vis('coachClear',on||broken);put('coachNote',x.CoachNote||'')
+ const badges=$('badges');badges.replaceChildren()
+ for(const [flag,label] of [[x.Original,'原家庭已核对'],[x.Boot,'开机自启'],[x.Restarted,'重启通过'],[x.Traffic,'专用路径已启用'],[x.TLS,'HTTPS 回连通过']]){
+ if(flag){const span=document.createElement('span');span.textContent='✓ '+label;span.className='tag';badges.append(span)}}
+ put('meta',[x.Backup?'已验证备份 '+x.Backup:'',x.Expiry?'电脑认证到期日 '+x.Expiry:''].filter(Boolean).join('　·　'))
+}
+async function poll(){
+ const id=serial
+ try{
+  const r=await fetch('state',{cache:'no-store'});if(!r.ok)throw Error()
+  const x=await r.json();if(id===serial&&!stopped){draw(x);fail=0}
+ }catch{if(++fail>2)end('请检查管理窗口')}
+ if(!stopped)setTimeout(poll,1200)
+}
+async function act(cmd,key){
+ if(stopped||phase==='busy')return
+ hide();serial++
+ if(cmd==='close'){try{await post(cmd)}finally{end('可以关闭此页了')}return}
+ draw({Screen:'busy',Title:'正在处理…',Text:'请保持管理窗口打开。'})
+ try{const r=await post(cmd,key);if(!r.ok)throw Error()}catch{put('title','未确认操作结果，请刷新状态。')}
+}
+$('upgradeNow').onclick=()=>{if(confirm('更新会短暂重启外出服务，保留原家庭码。确定继续吗？'))act('coach-update')}
+$('coachEnable').onclick=()=>{
+ const k=$('coachKey').value.trim()
+ if(!/^sk-[a-zA-Z0-9_-]{16,160}$/.test(k)){alert('请粘贴完整的 DeepSeek API 密钥。');return}
+ if(confirm('测试会消耗少量 API 余额。通过后，这个家庭的所有外出码都能发起付费提问。确定继续吗？'))act('coach-enable',k)
+}
+$('coachClear').onclick=()=>{if(confirm('关闭所有家人的问答并移除本机密钥？打卡和提醒继续使用。'))act('coach-clear')}
+$('coachEdit').ontoggle=()=>{if(!$('coachEdit').open)$('coachKey').value=''}
+$('install').onclick=()=>act('install')
+$('inspect').onclick=$('refresh').onclick=()=>act('inspect')
+$('restart').onclick=()=>{if(confirm('仅重启小芽外出服务，正在同步的手机可能会短暂离线。确定继续吗？'))act('restart')}
+$('pause').onclick=$('stopFail').onclick=()=>{if(confirm('确定关闭外出入口并取消它的开机启动吗？记录和原来的家庭服务会保留。'))act('pause')}
+$('rotate').onclick=()=>{const who=$('chosen').value;if(!names[who]){alert('请先选择要换码的人。');return}if(confirm('确定让'+names[who]+'的旧外出码立即失效吗？该身份要重新扫码。'))act('rotate/'+who)}
+$('close').onclick=()=>act('close');$('hide').onclick=hide
+for(const b of document.querySelectorAll('[data-role]'))b.onclick=async()=>{
+ if(showing||phase!=='live')return
+ const role=b.dataset.role;showing=true;const id=serial
+ try{
+  const r=await post('card/'+role);if(!r.ok)throw Error()
+  const data=await r.blob();if(phase!=='live'||id!==serial||!showing||document.hidden)return
+  img=URL.createObjectURL(data);$('qr').src=img;put('qrtitle',names[role]+'的专属家庭码')
+  vis('card',true);vis('selection',false);timer=setTimeout(hide,120000)
+ }catch{hide();alert('暂时无法生成家庭码，请刷新状态。')}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hide()})
+window.addEventListener('pagehide',()=>{resetKey();hide()});poll()
+</script></body></html>

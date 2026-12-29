@@ -1,0 +1,1 @@
+-keep class cn.dami.day.RefreshWorker { public <init>(...); }
